@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VerifikIjazah — Verifikasi Ijazah On-Chain</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.1/ethers.umd.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/public.css" />
+</head>
+<body>
+
+  <nav>
+    <a class="nav-brand" href="index.html">
+      <div class="logo-icon">🎓</div>
+      <span>VerifikIjazah</span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-btn active" href="index.html">Verifikasi</a>
+      <a class="nav-btn" href="admin_gate.html">Admin</a>
+      <div class="wallet-badge" id="walletBadge">
+        <div class="dot"></div>
+        <span id="walletShort">0x...</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-badge"><div class="pulse"></div>Sepolia Testnet · Ethereum</div>
+    <h1>Verifikasi Ijazah<br>Secara On-Chain</h1>
+    <p>Verifikasi keaslian ijazah langsung dari blockchain Ethereum. Tidak bisa dimanipulasi, transparan, dan tersedia 24/7.</p>
+  </div>
+
+  <div class="verif-card">
+    <div class="tab-row">
+      <button class="tab active" onclick="switchTab('nim', this)">🎓 Verifikasi NIM</button>
+      <button class="tab" onclick="switchTab('pdf', this)">📄 Verifikasi PDF</button>
+      <button class="tab" onclick="switchTab('both', this)">🔍 Verifikasi Gabungan</button>
+    </div>
+
+    <!-- Tab NIM -->
+    <div class="tab-panel active" id="tab-nim">
+      <label for="nimInput">Nomor Induk Mahasiswa (NIM)</label>
+      <input type="text" id="nimInput" placeholder="Contoh: 202332001" maxlength="20" />
+      <button class="btn-primary" onclick="verifyByNIM()">Verifikasi NIM</button>
+    </div>
+
+    <!-- Tab PDF -->
+    <div class="tab-panel" id="tab-pdf">
+      <label>Upload File Ijazah (PDF)</label>
+      <div class="file-drop" id="dropZoneSingle"
+        ondragover="handleDragOver(event,'dropZoneSingle')"
+        ondragleave="handleDragLeave('dropZoneSingle')"
+        ondrop="handleDrop(event,'pdfSingle','hashPreviewSingle')">
+        <div class="file-drop-icon">📁</div>
+        <p>Seret file PDF ke sini atau klik untuk pilih</p>
+        <div class="file-name" id="fileNameSingle"></div>
+        <input type="file" accept=".pdf" id="pdfSingle"
+          onchange="onFileChange('pdfSingle','fileNameSingle','hashPreviewSingle')" />
+      </div>
+      <div class="hash-preview" id="hashPreviewSingle"></div>
+      <button class="btn-primary" onclick="verifyByPDF()">Verifikasi Hash PDF</button>
+    </div>
+
+    <!-- Tab Gabungan -->
+    <div class="tab-panel" id="tab-both">
+      <label>NIM Mahasiswa</label>
+      <input type="text" id="bothNim" placeholder="Masukkan NIM" maxlength="20" />
+      <label style="margin-top:14px;">Upload File PDF Ijazah</label>
+      <div class="file-drop" id="dropZoneBoth"
+        ondragover="handleDragOver(event,'dropZoneBoth')"
+        ondragleave="handleDragLeave('dropZoneBoth')"
+        ondrop="handleDrop(event,'pdfBoth','hashPreviewBoth')">
+        <div class="file-drop-icon">📁</div>
+        <p>Seret file PDF ke sini atau klik untuk pilih</p>
+        <div class="file-name" id="fileNameBoth"></div>
+        <input type="file" accept=".pdf" id="pdfBoth"
+          onchange="onFileChange('pdfBoth','fileNameBoth','hashPreviewBoth')" />
+      </div>
+      <div class="hash-preview" id="hashPreviewBoth"></div>
+      <button class="btn-primary" onclick="verifyGabungan()">Verifikasi Gabungan</button>
+    </div>
+
+    <div class="result-card" id="verifResult"></div>
+  </div>
+
+  <div class="how-it-works">
+    <h2>Cara Kerja</h2>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3>Upload atau Masukkan NIM</h3>
+        <p>Masukkan NIM atau upload PDF ijazah untuk generate hash dokumen langsung di browser kamu.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3>Query ke Blockchain</h3>
+        <p>Hash dan NIM dikirim ke smart contract di Sepolia. Data tidak pernah meninggalkan chain.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3>Hasil Instan & Transparan</h3>
+        <p>Hasil validitas tampil langsung beserta timestamp on-chain. Siapa saja bisa verifikasi kapan saja.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/wallet.js"></script>
+  <script src="../js/verify.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VerifikIjazah — Admin Login</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.1/ethers.umd.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+
+  <nav>
+    <a class="nav-brand" href="index.html">
+      <div class="logo-icon">🎓</div>
+      <span>VerifikIjazah</span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-btn" href="index.html">Verifikasi</a>
+      <a class="nav-btn active" href="admin_gate.html">Admin</a>
+      <div class="wallet-badge" id="walletBadge">
+        <div class="dot"></div>
+        <span id="walletShort">0x...</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="gate-wrap">
+    <div class="gate-card">
+      <div class="gate-icon">🔐</div>
+      <h2>Akses Admin</h2>
+      <p>Hubungkan wallet MetaMask kamu. Hanya wallet yang terdaftar sebagai owner smart contract yang dapat mengakses dashboard admin.</p>
+      <button class="btn-connect" id="btnConnect" onclick="connectAdmin()">
+        <span>🦊</span> Hubungkan MetaMask
+      </button>
+      <div class="gate-status" id="gateStatus"></div>
+      <hr class="divider" />
+      <p style="font-size:12px;color:var(--text-dim);text-align:center;">
+        Pastikan MetaMask terhubung ke <strong style="color:var(--text-muted)">Sepolia Testnet</strong> (Chain ID: 11155111)
+      </p>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/wallet.js"></script>
+  <script src="../js/admin_gate.js"></script>
+</body>
+</html>

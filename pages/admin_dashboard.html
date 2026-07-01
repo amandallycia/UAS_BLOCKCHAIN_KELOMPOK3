@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VerifikIjazah — Dashboard Admin</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.1/ethers.umd.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+
+  <nav>
+    <a class="nav-brand" href="index.html">
+      <div class="logo-icon">🎓</div>
+      <span>VerifikIjazah</span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-btn" href="index.html">Verifikasi</a>
+      <a class="nav-btn active" href="admin_dashboard.html">Dashboard</a>
+      <div class="wallet-badge" id="walletBadge">
+        <div class="dot"></div>
+        <span id="walletShort">0x...</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="admin-wrap">
+    <div class="admin-header">
+      <div>
+        <h1>🎓 Dashboard Admin</h1>
+        <small id="adminOwnerLabel">Terhubung sebagai: —</small>
+      </div>
+      <button class="btn-sm" onclick="loadAllCertificates()">↺ Refresh Data</button>
+    </div>
+
+    <div class="admin-stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Sertifikat</div>
+        <div class="stat-val" id="statTotal">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Sertifikat Aktif</div>
+        <div class="stat-val" id="statActive">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Direvoke</div>
+        <div class="stat-val" id="statRevoked">—</div>
+      </div>
+    </div>
+
+    <!-- Form Tambah -->
+    <div class="panel">
+      <h3>➕ Tambah Sertifikat <span>onlyOwner</span></h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>NIM Mahasiswa</label>
+          <input type="text" id="addNim" placeholder="Contoh: 202332001" />
+        </div>
+        <div class="form-group">
+          <label>Nama Lengkap</label>
+          <input type="text" id="addNama" placeholder="Contoh: Budi Santoso" />
+        </div>
+      </div>
+      <label style="font-size:13px;color:var(--text-muted);margin-bottom:6px;display:block;">
+        Upload PDF Ijazah (hash otomatis digenerate)
+      </label>
+      <div class="file-drop" id="dropZoneAdmin"
+        ondragover="handleDragOver(event,'dropZoneAdmin')"
+        ondragleave="handleDragLeave('dropZoneAdmin')"
+        ondrop="handleDrop(event,'pdfAdmin','hashPreviewAdmin')">
+        <div class="file-drop-icon">📄</div>
+        <p>Upload PDF untuk generate hash, atau isi manual di bawah</p>
+        <div class="file-name" id="fileNameAdmin"></div>
+        <input type="file" accept=".pdf" id="pdfAdmin"
+          onchange="onFileChange('pdfAdmin','fileNameAdmin','hashPreviewAdmin')" />
+      </div>
+      <div class="hash-preview" id="hashPreviewAdmin"></div>
+      <div class="form-group" style="margin-top:12px;">
+        <label>Hash Dokumen (terisi otomatis atau isi manual)</label>
+        <input type="text" id="addHash" placeholder="0x..."
+          style="font-family:var(--mono);font-size:13px;" />
+      </div>
+      <div style="margin-top:16px;">
+        <button class="btn-sm primary" id="btnAdd" onclick="addCertificate()">
+          Daftarkan ke Blockchain
+        </button>
+      </div>
+    </div>
+
+    <!-- ── FORM UPDATE SERTIFIKAT ── -->
+    <div class="panel">
+      <h3>✏️ Update Sertifikat <span>onlyOwner</span></h3>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">
+        Gunakan untuk memperbarui nama atau hash dokumen. Hanya bisa dilakukan pada sertifikat yang masih aktif.
+      </p>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>NIM yang akan diupdate</label>
+          <input type="text" id="updateNim" placeholder="Masukkan NIM" />
+        </div>
+        <div class="form-group">
+          <label>Nama Baru</label>
+          <input type="text" id="updateNama" placeholder="Nama lengkap baru" />
+        </div>
+      </div>
+
+      <label style="font-size:13px; color:var(--text-muted); margin-bottom:6px; display:block;">
+        Upload PDF Baru (opsional — hash otomatis diperbarui)
+      </label>
+      <div class="file-drop" id="dropZoneUpdate"
+        ondragover="handleDragOver(event,'dropZoneUpdate')"
+        ondragleave="handleDragLeave('dropZoneUpdate')"
+        ondrop="handleDrop(event,'pdfUpdate','hashPreviewUpdate')">
+        <div class="file-drop-icon">📄</div>
+        <p>Upload PDF baru, atau biarkan kosong jika hash tidak berubah</p>
+        <div class="file-name" id="fileNameUpdate"></div>
+        <input type="file" accept=".pdf" id="pdfUpdate"
+          onchange="onFileChange('pdfUpdate','fileNameUpdate','hashPreviewUpdate')" />
+      </div>
+      <div class="hash-preview" id="hashPreviewUpdate"></div>
+
+      <div class="form-group" style="margin-top:12px;">
+        <label>Hash Dokumen Baru (terisi otomatis atau isi manual)</label>
+        <input type="text" id="updateHash"
+          placeholder="0x... (kosongkan jika tidak ingin ubah hash)"
+          style="font-family:var(--mono); font-size:13px;" />
+      </div>
+
+      <div style="margin-top:16px;">
+        <button class="btn-sm primary" id="btnUpdate" onclick="updateCertificate()">
+          Update Sertifikat
+        </button>
+      </div>
+    </div>
+
+    <!-- Form Revoke -->
+    <div class="panel">
+      <h3>🚫 Revoke Sertifikat <span>onlyOwner</span></h3>
+      <div style="display:flex;gap:10px;">
+        <input type="text" id="revokeNim"
+          placeholder="Masukkan NIM yang akan direvoke" style="flex:1;" />
+        <button class="btn-sm danger" id="btnRevoke" onclick="revokeCertificate()">Revoke</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-dim);margin-top:8px;">
+        ⚠ Revoke bersifat permanen dan tidak bisa dibatalkan.
+      </p>
+    </div>
+
+    <!-- Tabel -->
+    <div class="panel">
+      <h3>📋 Semua Sertifikat Terdaftar</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>NIM</th>
+              <th>Nama</th>
+              <th>Hash Dokumen</th>
+              <th>Tanggal Daftar</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="certTableBody">
+            <tr><td colspan="6" class="empty">Klik "Refresh Data" untuk memuat sertifikat.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/wallet.js"></script>
+  <script src="../js/admin_dashboard.js"></script>
+</body>
+</html>
